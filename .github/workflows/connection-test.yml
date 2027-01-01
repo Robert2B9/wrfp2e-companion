@@ -1,0 +1,109 @@
+name: Connection test (throwaway)
+
+on:
+  pull_request:
+    paths: ['spikes/**', '.github/workflows/connection-test.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: 6.8.3
+
+jobs:
+  windows:
+    name: Windows program reaches the host
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          modules: qtwebsockets
+          cache: true
+      - name: Build
+        run: |
+          cmake -S spikes/connection -B build
+          cmake --build build --config Release
+      - name: Connect
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+        run: |
+          $testHost = Start-Process build/Release/host.exe "--expect windows --timeout 60" -PassThru -NoNewWindow -RedirectStandardOutput host.log
+          $null = $testHost.Handle # without this, ExitCode is empty later
+          Start-Sleep 2
+          $client = Start-Process build/Release/client.exe -PassThru -NoNewWindow
+          $testHost.WaitForExit()
+          if (-not $client.HasExited) { Stop-Process $client }
+          Get-Content host.log
+          exit $testHost.ExitCode
+      - name: Collect the programs and Qt's files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory app | Out-Null
+          Copy-Item build/Release/*.exe app/
+          windeployqt --release --no-translations --qmldir spikes/connection app/client.exe app/host.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: connection-test-windows
+          path: app
+          retention-days: 14
+
+  browser:
+    name: Browser page reaches the host
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the host with Ubuntu's own Qt
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build qt6-base-dev qt6-declarative-dev qt6-websockets-dev libgl1-mesa-dev
+          cmake -S spikes/connection -B build-host -G Ninja
+          cmake --build build-host --target host
+      - uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
+        with:
+          version: 3.1.56 # the version Qt 6.8 is made for
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: ${{ env.QT_VERSION }}
+          target: wasm
+          arch: wasm_singlethread
+          modules: qtwebsockets
+          cache: true
+      - name: Build the page
+        run: |
+          "$QT_ROOT_DIR/bin/qt-cmake" -S spikes/connection -B build-page -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-page
+          ls -lh build-page/client.*
+      - name: Connect from Chrome
+        run: |
+          python3 -m http.server 8000 --directory build-page > /dev/null 2>&1 &
+          env -u LD_LIBRARY_PATH -u QT_PLUGIN_PATH build-host/host --expect wasm --timeout 90 &
+          test_host=$!
+          sleep 2
+          google-chrome --headless=new --no-sandbox --disable-gpu-sandbox \
+            --use-angle=swiftshader --enable-unsafe-swiftshader --enable-logging=stderr \
+            http://localhost:8000/client.html > chrome.log 2>&1 &
+          result=0
+          wait "$test_host" || result=$?
+          grep CONSOLE chrome.log || tail -20 chrome.log
+          exit "$result"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: connection-test-page
+          path: |
+            build-page/client.html
+            build-page/client.js
+            build-page/client.wasm
+            build-page/qtloader.js
+            build-page/qtlogo.svg
+          retention-days: 14
