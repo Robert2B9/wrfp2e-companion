@@ -8,6 +8,7 @@ qt_add_qml_module(companion_ui
     URI Companion
     VERSION 1.0
     RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Companion
     QML_FILES Main.qml
     SOURCES app_controller.hpp app_controller.cpp main_window.hpp main_window.cpp
 )
