@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to the same branch stops the old run, to save minutes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_VERSION: 6.8.3
+
+jobs:
+  core:
+    name: Core without Qt, and code checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: No game data in the repo
+        run: tools/check_no_game_data.sh
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build clang-format-18 clang-tidy-18
+      - name: Code format
+        run: git ls-files '*.cpp' '*.hpp' | xargs clang-format-18 --dry-run -Werror
+      - name: Build
+        run: |
+          cmake --preset core -DCOMPANION_WARNINGS_AS_ERRORS=ON
+          cmake --build --preset core
+      - name: Test
+        run: ctest --preset core
+      - name: clang-tidy
+        run: git ls-files 'src/domain/*.cpp' 'src/application/*.cpp' 'tests/domain/*.cpp' 'tests/application/*.cpp' | xargs clang-tidy-18 -p build/core --quiet
+      - name: Test again, looking for memory errors
+        run: |
+          cmake --preset sanitize -DCOMPANION_WARNINGS_AS_ERRORS=ON
+          cmake --build --preset sanitize
+          ctest --preset sanitize
+
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: ${{ env.QT_VERSION }}
+          arch: win64_msvc2022_64
+          cache: true
+      - name: Build
+        run: |
+          cmake --preset windows -DCOMPANION_WARNINGS_AS_ERRORS=ON
+          cmake --build --preset windows
+      - name: Test
+        run: ctest --preset windows
+      - name: Collect the app and Qt's files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory app | Out-Null
+          Copy-Item build/windows/src/ui/Release/wfrp2e-companion.exe app/
+          windeployqt --release --no-translations --qmldir src/ui app/wfrp2e-companion.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wfrp2e-companion-windows
+          path: app
+          retention-days: 14
