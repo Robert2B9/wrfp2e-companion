@@ -10,6 +10,7 @@ include(Catch)
 
 add_executable(core_tests
     application/app_info_test.cpp
+    domain/profile_test.cpp
     domain/rounding_test.cpp
 )
 target_link_libraries(core_tests PRIVATE companion_application Catch2::Catch2WithMain)
