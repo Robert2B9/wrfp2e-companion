@@ -6,7 +6,7 @@ Field list and earlier ideas (combat, battles, markets, creatures): characters/c
 
 ## 1. What we are building
 
-A private app for WFRP 2e. The GM hosts on his own PC. Players keep their sheets on their own PCs, work on them between sessions, and read what their characters are allowed to know.
+An app for WFRP 2e, made for our own table. The GM hosts on his own PC. Players keep their sheets on their own PCs, work on them between sessions, and read what their characters are allowed to know.
 
 **Requirements (from the GM, 2027-01-01)**
 
@@ -41,7 +41,7 @@ All approved 2027-01-01. New ones are added in docs/decisions/.
 | D7 | Sharing what you found | Free within the same group. To someone elsewhere: waits for the GM | You can't tell someone who is three weeks away | One more thing for the GM to click |
 | D8 | Personal notes | Stay on the player's PC. **The GM can't read them**, and the app says so | People write honestly only if that is true | If the PC dies, so do the notes, unless exported |
 | D9 | Encumbrance reading | S x 10, Dwarfs S x 20; –1 M for each **full** 50 over (section 8) | The rule the book states first and gives an example for | The book's last line says (S + T) x 10 |
-| D10 | Where the code lives | A **new private repo**, apart from the notes | The notes are full of GM secrets; code must be shareable with players or an employer without them | Two repos |
+| D10 | Where the code lives | A **repo of its own**, apart from the notes. Public since 2027-01-02 (decision record 3); the notes stay private | The notes are full of GM secrets; code must be shareable with players or an employer without them | Two repos |
 | D11 | Where rules and lore come from | They stay in the notes repo. The host builds a **rules pack** from it on the GM's PC (section 5b) | One source of truth; no book text or secrets in the code repo | An importer has to be written and kept in step with the notes' format |
 
 Sources for D1 and D2: Qt's list of supported platforms (https://doc.qt.io/qt-6/supported-platforms.html) and its tracker on networking in browsers (https://bugreports.qt.io/browse/QTBUG-82898). Qt's open-source licence terms should be read before the app is given to anyone outside the group; not checked yet.
@@ -58,7 +58,7 @@ Sources for D1 and D2: Qt's list of supported platforms (https://doc.qt.io/qt-6/
 
 If the test in M0 shows that Qt does badly in a browser, the third row is the plan B. The core would survive unchanged; that is what the adapters are for.
 
-**C++ and review:** Robert chose C++ because he wants to learn it. Every pull request explains C++ that has no counterpart in Java or C# (ownership, moves, headers).
+**C++ and review:** C++ was chosen partly in order to learn it. Every pull request explains C++ that has no counterpart in Java or C# (ownership, moves, headers).
 
 ## 3. Architecture
 
