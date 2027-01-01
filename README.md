@@ -9,7 +9,7 @@ Unofficial and for private use. This repo holds no text or tables from the ruleb
 
 ## Try it
 
-**Without building:** open the newest run under *Actions*, download `wfrp2e-companion-windows` at the bottom, unpack it and start `wfrp2e-companion.exe`. Windows may warn that the program is unknown, because it isn't signed. If it says that `VCRUNTIME140.dll` is missing, run `vc_redist.x64.exe` from the same folder first.
+**Without building:** open the newest run under *Actions*, download `wfrp2e-companion-windows` at the bottom, unpack it and start `wfrp2e-companion.exe`. Windows may warn that the program is unknown, because it isn't signed.
 
 **Build it on Windows:**
 1. Install Visual Studio with "Desktop development with C++", and Qt 6.8.3 for MSVC 2022 64-bit with Qt's own installer.

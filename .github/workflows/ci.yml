@@ -69,6 +69,11 @@ jobs:
           New-Item -ItemType Directory app | Out-Null
           Copy-Item build/windows/src/ui/Release/wfrp2e-companion.exe app/
           windeployqt --release --no-translations --qmldir src/ui app/wfrp2e-companion.exe
+          # Microsoft's C++ runtime, for PCs that don't have it.
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Select-Object -Last 1
+          Copy-Item "$($crt.FullName)\*.dll" app/
+          if (-not (Test-Path app/vcruntime140.dll)) { throw "The C++ runtime is missing" }
       - name: Start it as a player would, without Qt installed
         shell: pwsh
         run: |
