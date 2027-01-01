@@ -69,6 +69,18 @@ jobs:
           New-Item -ItemType Directory app | Out-Null
           Copy-Item build/windows/src/ui/Release/wfrp2e-companion.exe app/
           windeployqt --release --no-translations --qmldir src/ui app/wfrp2e-companion.exe
+      - name: Start it as a player would, without Qt installed
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $env:QT_PLUGIN_PATH = ''
+          $env:QML2_IMPORT_PATH = ''
+          $app = Start-Process app/wfrp2e-companion.exe -PassThru
+          $null = $app.Handle # without this, ExitCode is empty later
+          Start-Sleep 8
+          if ($app.HasExited) { throw "It stopped by itself, exit code $($app.ExitCode)" }
+          Stop-Process $app
+          Get-ChildItem app -Name
       - uses: actions/upload-artifact@v7
         with:
           name: wfrp2e-companion-windows
