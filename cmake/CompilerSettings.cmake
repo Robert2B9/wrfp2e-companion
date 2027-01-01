@@ -1,0 +1,20 @@
+# Settings for our own code. Call companion_compiler_settings(<target>) on each target;
+# libraries we download are left alone.
+function(companion_compiler_settings target)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
+        if(COMPANION_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE /WX)
+        endif()
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
+        if(COMPANION_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE -Werror)
+        endif()
+        if(COMPANION_SANITIZE)
+            target_compile_options(${target} PRIVATE -fsanitize=address,undefined
+                                                     -fno-sanitize-recover=all)
+            target_link_options(${target} PUBLIC -fsanitize=address,undefined)
+        endif()
+    endif()
+endfunction()
