@@ -51,6 +51,11 @@ jobs:
           New-Item -ItemType Directory app | Out-Null
           Copy-Item build/Release/*.exe app/
           windeployqt --release --no-translations --qmldir spikes/connection app/client.exe app/host.exe
+          # Microsoft's C++ runtime, for PCs that don't have it.
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Select-Object -Last 1
+          Copy-Item "$($crt.FullName)\*.dll" app/
+          if (-not (Test-Path app/vcruntime140.dll)) { throw "The C++ runtime is missing" }
       - uses: actions/upload-artifact@v7
         with:
           name: connection-test-windows
