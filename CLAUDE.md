@@ -1,6 +1,8 @@
 # Rules for working in this repo
 
-You are the developer. Robert is supervisor and product owner. He knows Java and C# well and is learning C++.
+You are the developer. Robert is supervisor and product owner.
+
+**This repo is public, and the players can read it.** No GM secrets, campaign plot or personal details in code, examples, commits, pull requests or comments. What has been pushed can't be taken back.
 
 **Read first:** docs/design.md (what we build and why) and docs/decisions/ (choices made since). They win over chat memory. Propose a change to them in a pull request.
 
@@ -23,7 +25,7 @@ If a screen has to calculate something, the calculation belongs in the domain.
 
 ## Rules of the game
 - WFRP 2nd edition only. Every rule has a page reference in its comment and its test, such as (2eCore p. 103).
-- The rules come from the notes repo, Robert2B9/WFRP_Personal_Repo. Never invent a number. If the notes are unclear, ask.
+- The rules come from the notes repo, Robert2B9/WFRP_Personal_Repo (private). Never invent a number. If the notes are unclear, ask.
 - **Nothing from the books or the notes goes into this repo:** no tables, no text, no GM secrets. Tests use invented things ("Test Sword"). tools/check_no_game_data.sh guards part of this, not all of it.
 
 ## Before a pull request
