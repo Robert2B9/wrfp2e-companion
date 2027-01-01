@@ -1,0 +1,19 @@
+# Build output
+/build/
+/out/
+CMakeUserPresets.json
+compile_commands.json
+
+# Editors
+.vs/
+.vscode/
+.idea/
+*.user
+.qtcreator/
+
+# Game data and campaigns never belong in this repo (docs/design.md, section 5b)
+*.rulespack
+*.campaign
+*.sqlite
+*.sqlite3
+*.db
