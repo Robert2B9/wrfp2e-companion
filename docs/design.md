@@ -268,7 +268,7 @@ Each ends with something that can be tried. The next starts only after approval.
 | M | Result | Done when |
 |---|---|---|
 | **M0** | Foundation: repo, build, CI, empty window. A throwaway test that a Windows program *and* a browser page can reach the host | The green build, and both reached the host. If the browser fails, D1 and D2 are reopened |
-| **M1** | Domain: character, profile, skills, armour, Encumbrance. No screens | All rules tests pass, including section 8 |
+| **M1** | Domain: character, profile, careers and their advances, skills, armour, Encumbrance. No screens | All rules tests pass, including section 8 |
 | **M2** | Our sheet on one PC, saved to a file, with weapons, armour, skills and careers imported from the notes | Robert can create a character and use it at the table |
 | **M3** | History: drafts, flags, review screen, on one PC | A cheating test character is caught on every point in section 4 |
 | **M4** | Host and clients: invitations, sync, work offline, **from the same room and from home** | Two PCs; edit offline, reconnect, review. Once on the local network, once from another house |

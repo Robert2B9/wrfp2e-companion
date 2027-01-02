@@ -1,8 +1,8 @@
 #pragma once
 
 #include "companion/domain/characteristic.hpp"
+#include "companion/domain/per_characteristic.hpp"
 
-#include <array>
 #include <string>
 #include <vector>
 
@@ -23,7 +23,7 @@ class Profile {
     /// @throws std::invalid_argument if the value is negative
     void setStarting(Characteristic characteristic, int value);
 
-    /// Adds one advance. Whether the career allows it, and the XP, are checked elsewhere.
+    /// Adds one advance, without asking whether the careers allow it: see CareerPath.
     void takeAdvance(Characteristic characteristic);
 
     void addModifier(Characteristic characteristic, Modifier modifier);
@@ -47,10 +47,7 @@ class Profile {
         std::vector<Modifier> modifiers;
     };
 
-    [[nodiscard]] Entry &entry(Characteristic characteristic);
-    [[nodiscard]] const Entry &entry(Characteristic characteristic) const;
-
-    std::array<Entry, characteristicCount> m_entries;
+    PerCharacteristic<Entry> m_entries;
 };
 
 } // namespace companion::domain
