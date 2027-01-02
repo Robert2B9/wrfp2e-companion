@@ -10,6 +10,8 @@ include(Catch)
 
 add_executable(core_tests
     application/app_info_test.cpp
+    domain/career_path_test.cpp
+    domain/career_test.cpp
     domain/profile_test.cpp
     domain/rounding_test.cpp
 )

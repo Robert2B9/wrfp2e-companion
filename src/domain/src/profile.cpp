@@ -10,31 +10,31 @@ void Profile::setStarting(Characteristic characteristic, int value) {
     if (value < 0) {
         throw std::invalid_argument("A starting characteristic can't be negative");
     }
-    entry(characteristic).starting = value;
+    m_entries.at(characteristic).starting = value;
 }
 
 void Profile::takeAdvance(Characteristic characteristic) {
-    ++entry(characteristic).advances;
+    ++m_entries.at(characteristic).advances;
 }
 
 void Profile::addModifier(Characteristic characteristic, Modifier modifier) {
-    entry(characteristic).modifiers.push_back(std::move(modifier));
+    m_entries.at(characteristic).modifiers.push_back(std::move(modifier));
 }
 
 int Profile::starting(Characteristic characteristic) const {
-    return entry(characteristic).starting;
+    return m_entries.at(characteristic).starting;
 }
 
 int Profile::advancesTaken(Characteristic characteristic) const {
-    return entry(characteristic).advances;
+    return m_entries.at(characteristic).advances;
 }
 
 const std::vector<Modifier> &Profile::modifiers(Characteristic characteristic) const {
-    return entry(characteristic).modifiers;
+    return m_entries.at(characteristic).modifiers;
 }
 
 int Profile::current(Characteristic characteristic) const {
-    const Entry &values = entry(characteristic);
+    const Entry &values = m_entries.at(characteristic);
 
     int total = values.starting + values.advances * advanceStep(characteristic);
     for (const Modifier &modifier : values.modifiers) {
@@ -49,14 +49,6 @@ int Profile::strengthBonus() const {
 
 int Profile::toughnessBonus() const {
     return current(Characteristic::Toughness) / 10;
-}
-
-Profile::Entry &Profile::entry(Characteristic characteristic) {
-    return m_entries.at(static_cast<std::size_t>(characteristic));
-}
-
-const Profile::Entry &Profile::entry(Characteristic characteristic) const {
-    return m_entries.at(static_cast<std::size_t>(characteristic));
 }
 
 } // namespace companion::domain
